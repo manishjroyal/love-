@@ -1,0 +1,500 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LOVE UNIVERSE – CINEMATIC MOTION LOOP EXPERIENCE</title>
+    <style>
+        :root {
+            --bg-dark: #030005;
+            --core-red: #ff2a5f;
+            --bloom-pink: #ff758c;
+            --neon-glow: rgba(255, 42, 95, 0.6);
+            --hot-white: #fff0f5;
+            --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", Arial, sans-serif;
+            --ease-cinematic: cubic-bezier(0.25, 1, 0.5, 1);
+            --ease-morph: cubic-bezier(0.76, 0, 0.24, 1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body, html {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: var(--bg-dark);
+            font-family: var(--font-sans);
+            user-select: none;
+            -webkit-user-select: none;
+            cursor: radial-gradient(circle, rgba(255,42,95,0.2) 0%, rgba(0,0,0,0) 70%), auto;
+        }
+
+        /* --- CINEMATIC ENVIRONMENT --- */
+        .universe-container {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            perspective: 1000px;
+            overflow: hidden;
+        }
+
+        .nebula-bg {
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: 
+                radial-gradient(circle at 40% 40%, rgba(40, 10, 25, 0.5) 0%, transparent 50%),
+                radial-gradient(circle at 70% 60%, rgba(15, 5, 30, 0.6) 0%, transparent 60%),
+                radial-gradient(circle at 50% 50%, rgba(255, 42, 95, 0.05) 0%, transparent 70%);
+            filter: blur(80px);
+            animation: nebulaDrift 45s ease-in-out infinite alternate;
+            z-index: 1;
+        }
+
+        @keyframes nebulaDrift {
+            0% { transform: translate(0, 0) rotate(0deg) scale(1); }
+            50% { transform: translate(-5%, 5%) rotate(5deg) scale(1.05); }
+            100% { transform: translate(5%, -5%) rotate(-5deg) scale(0.95); }
+        }
+
+        .vignette {
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at center, transparent 20%, rgba(3, 0, 5, 0.95) 100%);
+            z-index: 2;
+            pointer-events: none;
+        }
+
+        canvas#particleCanvas {
+            position: absolute;
+            inset: 0;
+            z-index: 3;
+            pointer-events: none;
+        }
+
+        /* --- MOTION CORE PLATFORM --- */
+        .cinematic-stage {
+            position: relative;
+            z-index: 4;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            height: 100%;
+            transform-style: preserve-3d;
+            animation: cameraFloat 12s var(--ease-cinematic) infinite alternate;
+        }
+
+        @keyframes cameraFloat {
+            0% { transform: translate3d(0, 10px, 0) rotateX(-2deg) rotateY(-1deg); }
+            100% { transform: translate3d(0, -10px, 15px) rotateX(2deg) rotateY(1deg); }
+        }
+
+        /* --- MORPHING TEXT ENGINE --- */
+        .motion-text-wrap {
+            position: relative;
+            font-size: clamp(3.5rem, 8vw, 8rem);
+            font-weight: 700;
+            letter-spacing: -0.03em;
+            color: var(--hot-white);
+            text-shadow: 0 0 40px var(--neon-glow);
+            text-align: center;
+            will-change: transform, filter, opacity;
+            transform-style: preserve-3d;
+        }
+
+        .text-state {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            white-space: nowrap;
+            opacity: 0;
+            filter: blur(30px) brightness(0);
+            transform: translate(-50%, -50%) scale(0.6) rotateX(-20deg);
+            transition: 
+                opacity 1.4s var(--ease-morph), 
+                filter 1.4s var(--ease-morph), 
+                transform 1.6s var(--ease-morph);
+            pointer-events: none;
+        }
+
+        /* Active State - Cinema Entrance */
+        .text-state.active {
+            opacity: 1;
+            filter: blur(0px) brightness(1);
+            transform: translate(-50%, -50%) scale(1) rotateX(0deg);
+            pointer-events: auto;
+        }
+
+        /* Exit State - Kinetic Dissolve */
+        .text-state.exit {
+            opacity: 0;
+            filter: blur(25px) brightness(2);
+            transform: translate(-50%, -50%) scale(1.3) rotateY(15deg);
+        }
+
+        /* --- INTERACTIVE GLOW CORE --- */
+        .heart-glyph {
+            display: inline-block;
+            color: var(--core-red);
+            position: relative;
+            background: linear-gradient(135deg, var(--core-red) 30%, var(--bloom-pink) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 0 15px rgba(255, 42, 95, 0.8));
+            animation: heartPulse 2.5s infinite var(--ease-cinematic);
+        }
+
+        .heart-glyph::after {
+            content: '❤';
+            position: absolute;
+            left: 0;
+            top: 0;
+            z-index: -1;
+            background: linear-gradient(135deg, var(--core-red), var(--bloom-pink));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: blur(12px);
+            opacity: 0.8;
+        }
+
+        @keyframes heartPulse {
+            0%, 100% { transform: scale(1); filter: drop-shadow(0 0 15px rgba(255, 42, 95, 0.8)) brightness(1); }
+            30% { transform: scale(1.08); filter: drop-shadow(0 0 35px rgba(255, 42, 95, 1)) brightness(1.2); }
+            60% { transform: scale(0.96); filter: drop-shadow(0 0 10px rgba(255, 42, 95, 0.6)) brightness(0.9); }
+        }
+
+        /* Global Dynamic Pulse Triggered by JS */
+        .pulse-flash {
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at center, rgba(255, 73, 119, 0.15) 0%, transparent 60%);
+            opacity: 0;
+            z-index: 2;
+            pointer-events: none;
+            transition: opacity 0.1s ease-out;
+        }
+
+        .pulse-flash.active {
+            opacity: 1;
+            animation: flashFade 0.8s var(--ease-cinematic) forwards;
+        }
+
+        @keyframes flashFade {
+            0% { opacity: 1; scale: 0.8; }
+            100% { opacity: 0; scale: 1.4; }
+        }
+
+        /* --- BRANDING / UI ELEMENTS --- */
+        .ambient-ui {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            inset: 0;
+            z-index: 5;
+            pointer-events: none;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 40px;
+            box-sizing: border-box;
+        }
+
+        .ui-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            opacity: 0.4;
+            transition: opacity 0.5s;
+        }
+
+        .ui-header:hover { opacity: 0.8; }
+
+        .brand {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.25em;
+            color: var(--hot-white);
+            font-weight: 500;
+        }
+
+        .status-dot {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            color: var(--bloom-pink);
+        }
+
+        .dot {
+            width: 6px;
+            height: 6px;
+            background-color: var(--core-red);
+            border-radius: 50%;
+            box-shadow: 0 0 10px var(--core-red);
+            animation: dotBlink 1.5s infinite ease-in-out;
+        }
+
+        @keyframes dotBlink {
+            0%, 100% { opacity: 0.4; }
+            50% { opacity: 1; }
+        }
+
+        .ui-footer {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .instruction {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.3em;
+            color: var(--hot-white);
+            opacity: 0.3;
+            animation: pulseText 3s infinite ease-in-out;
+        }
+
+        @keyframes pulseText {
+            0%, 100% { opacity: 0.2; transform: translateY(0); }
+            50% { opacity: 0.5; transform: translateY(-2px); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="universe-container" id="universe">
+        <div class="nebula-bg"></div>
+        <div class="vignette"></div>
+        <div class="pulse-flash" id="flash"></div>
+        
+        <canvas id="particleCanvas"></canvas>
+
+        <div class="cinematic-stage">
+            <div class="motion-text-wrap" id="stage-wrapper">
+                </div>
+        </div>
+
+        <div class="ambient-ui">
+            <div class="ui-header">
+                <div class="brand">LOVE UNIVERSE // SYSTEM v2.6</div>
+                <div class="status-dot">
+                    <div class="dot"></div>
+                    <span>LOOPING OSCILLATION</span>
+                </div>
+            </div>
+            <div class="ui-footer">
+                <div class="instruction">Tap anywhere to disrupt spacetime</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- MOTION CONFIGURATION ---
+        const CINEMA_SEQUENCE = [
+            "I love you",
+            "I <span class='heart-glyph'>❤</span> you",
+            "I <span class='heart-glyph'>❤</span> u",
+            "<span class='heart-glyph'>❤</span> u",
+            "<span class='heart-glyph'>❤</span>"
+        ];
+        
+        const TIMING_WINDOW = 3200; // Duration per state (ms)
+        
+        // --- STATE MANAGEMENT ---
+        let currentIndex = 0;
+        const wrapper = document.getElementById('stage-wrapper');
+        const flash = document.getElementById('flash');
+        const container = document.getElementById('universe');
+
+        // --- CORE KINETIC ENGINE ---
+        function createTextNode(text, statusClass = '') {
+            const el = document.createElement('div');
+            el.className = `text-state ${statusClass}`;
+            el.innerHTML = text;
+            return el;
+        }
+
+        function initSequence() {
+            let activeNode = createTextNode(CINEMA_SEQUENCE[currentIndex], 'active');
+            wrapper.appendChild(activeNode);
+        }
+
+        function transitionState() {
+            const currentActive = wrapper.querySelector('.text-state.active');
+            
+            currentIndex = (currentIndex + 1) % CINEMA_SEQUENCE.length;
+            const nextNode = createTextNode(CINEMA_SEQUENCE[currentIndex]);
+            
+            wrapper.appendChild(nextNode);
+
+            // Execute scene cut matching 60fps raf timelines
+            requestAnimationFrame(() => {
+                if (currentActive) {
+                    currentActive.classList.remove('active');
+                    currentActive.classList.add('exit');
+                    // Cleanup pipeline
+                    setTimeout(() => currentActive.remove(), 1600);
+                }
+                
+                setTimeout(() => {
+                    nextNode.classList.add('active');
+                    triggerPulseGlow();
+                }, 80);
+            });
+        }
+
+        function triggerPulseGlow() {
+            flash.classList.remove('active');
+            void flash.offsetWidth; // Force reflow for CSS performance restart
+            flash.classList.add('active');
+        }
+
+        // --- PARTICLE ENGINE (HIGH PERF CANVAS) ---
+        const canvas = document.getElementById('particleCanvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        let width = canvas.width = window.innerWidth;
+        let height = canvas.height = window.innerHeight;
+
+        class SpaceParticle {
+            constructor(isBurst = false, x = 0, y = 0) {
+                this.reset(isBurst, x, y);
+            }
+
+            reset(isBurst = false, x = 0, y = 0) {
+                this.isHeart = Math.random() > 0.85;
+                this.x = isBurst ? x : Math.random() * width;
+                this.y = isBurst ? y : Math.random() * height + (isBurst ? 0 : height * 0.1);
+                this.size = Math.random() * (this.isHeart ? 14 : 3) + 1;
+                this.speedX = isBurst ? (Math.random() - 0.5) * 12 : (Math.random() - 0.5) * 0.6;
+                this.speedY = isBurst ? (Math.random() - 0.5) * 12 : -Math.random() * 0.8 - 0.2;
+                this.opacity = Math.random() * 0.6 + 0.2;
+                this.fadeRate = isBurst ? Math.random() * 0.015 + 0.005 : 0;
+                this.rotation = Math.random() * Math.PI * 2;
+                this.rotSpeed = (Math.random() - 0.5) * 0.02;
+            }
+
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+                this.rotation += this.rotSpeed;
+
+                if (this.fadeRate > 0) {
+                    this.opacity -= this.fadeRate;
+                }
+
+                // Wrap-around bounds checking for ambient dust
+                if (this.fadeRate === 0 && (this.y < -20 || this.x < -20 || this.x > width + 20)) {
+                    this.reset(false);
+                }
+            }
+
+            draw() {
+                ctx.save();
+                ctx.globalAlpha = this.opacity;
+                ctx.translate(this.x, this.y);
+                ctx.rotate(this.rotation);
+
+                if (this.isHeart) {
+                    // Draw Vector Cinema Heart
+                    ctx.beginPath();
+                    ctx.moveTo(0, 0);
+                    ctx.bezierCurveTo(-this.size / 2, -this.size / 2, -this.size, -this.size / 3, -this.size, 0);
+                    ctx.bezierCurveTo(-this.size, this.size / 2, -this.size / 3, this.size, 0, this.size * 1.3);
+                    ctx.bezierCurveTo(this.size / 3, this.size, this.size, this.size / 2, this.size, 0);
+                    ctx.bezierCurveTo(this.size, -this.size / 3, this.size / 2, -this.size / 2, 0, 0);
+                    ctx.closePath();
+                    
+                    // Layered Neon Fill
+                    ctx.fillStyle = 'rgba(255, 42, 95, 0.8)';
+                    ctx.shadowColor = 'rgba(255, 117, 140, 0.9)';
+                    ctx.shadowBlur = this.size * 1.5;
+                    ctx.fill();
+                } else {
+                    // Ambient Core Star Dust
+                    ctx.beginPath();
+                    ctx.arc(0, 0, this.size, 0, Math.PI * 2);
+                    ctx.fillStyle = 'rgba(255, 240, 245, 0.9)';
+                    ctx.shadowColor = 'rgba(255, 42, 95, 0.6)';
+                    ctx.shadowBlur = this.size * 3;
+                    ctx.fill();
+                }
+                ctx.restore();
+            }
+        }
+
+        function setupParticleSystem() {
+            particles = [];
+            const density = Math.min(80, Math.floor((width * height) / 20000));
+            for (let i = 0; i < density; i++) {
+                particles.push(new SpaceParticle(false));
+            }
+        }
+
+        function injectBurst(clientX, clientY) {
+            const burstCount = 25;
+            for (let i = 0; i < burstCount; i++) {
+                particles.push(new SpaceParticle(true, clientX, clientY));
+            }
+        }
+
+        function renderLoop() {
+            ctx.clearRect(0, 0, width, height);
+            
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.update();
+                p.draw();
+
+                // Prune dead burst elements
+                if (p.fadeRate > 0 && p.opacity <= 0) {
+                    particles.splice(i, 1);
+                }
+            }
+            requestAnimationFrame(renderLoop);
+        }
+
+        // --- INTERACTIVE & RESIZE LISTENERS ---
+        window.addEventListener('resize', () => {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+            setupParticleSystem();
+        });
+
+        container.addEventListener('click', (e) => {
+            injectBurst(e.clientX, e.clientY);
+            triggerPulseGlow();
+            
+            // Push active text slightly on impact
+            const activeText = wrapper.querySelector('.text-state.active');
+            if (activeText) {
+                activeText.style.transform = 'translate(-50%, -50%) scale(0.92) rotateY(-5deg)';
+                setTimeout(() => {
+                    activeText.style.transform = 'translate(-50%, -50%) scale(1) rotateY(0deg)';
+                }, 150);
+            }
+        });
+
+        // --- SYSTEM INITIALIZATION ---
+        initSequence();
+        setupParticleSystem();
+        renderLoop();
+        setInterval(transitionState, TIMING_WINDOW);
+
+    </script>
+</body>
+</html>
